@@ -85,13 +85,15 @@
                                     <label class="field">Departs (local)
                                         <span class="tp">
                                             <input type="hidden" class="depart" value="10:05">
-                                            <button type="button" class="tp-btn" aria-haspopup="dialog" aria-expanded="false">10:05</button>
+                                            <button type="button" class="tp-btn" aria-haspopup="dialog"
+                                                aria-expanded="false">10:05</button>
                                         </span>
                                     </label>
                                     <label class="field">Arrives (local)
                                         <span class="tp">
                                             <input type="hidden" class="arrive" value="15:20">
-                                            <button type="button" class="tp-btn" aria-haspopup="dialog" aria-expanded="false">15:20</button>
+                                            <button type="button" class="tp-btn" aria-haspopup="dialog"
+                                                aria-expanded="false">15:20</button>
                                         </span>
                                     </label>
                                     <label class="field">Flight time
@@ -124,7 +126,8 @@
                                         <input type="text" class="flight" placeholder="Optional" value="EK 541">
                                     </label>
                                     <label class="field">Date
-                                        <button type="button" class="date-btn" aria-haspopup="dialog" aria-expanded="false">Sun 20 Dec 2026</button>
+                                        <button type="button" class="date-btn" aria-haspopup="dialog"
+                                            aria-expanded="false">Sun 20 Dec 2026</button>
                                         <input type="hidden" class="date" value="2026-12-20">
                                     </label>
                                 </div>
@@ -132,13 +135,15 @@
                                     <label class="field">Departs (local)
                                         <span class="tp">
                                             <input type="hidden" class="depart" value="17:10">
-                                            <button type="button" class="tp-btn" aria-haspopup="dialog" aria-expanded="false">17:10</button>
+                                            <button type="button" class="tp-btn" aria-haspopup="dialog"
+                                                aria-expanded="false">17:10</button>
                                         </span>
                                     </label>
                                     <label class="field">Arrives (local)
                                         <span class="tp">
                                             <input type="hidden" class="arrive" value="20:05">
-                                            <button type="button" class="tp-btn" aria-haspopup="dialog" aria-expanded="false">20:05</button>
+                                            <button type="button" class="tp-btn" aria-haspopup="dialog"
+                                                aria-expanded="false">20:05</button>
                                         </span>
                                     </label>
                                     <label class="field">Flight time
@@ -164,35 +169,101 @@
                         </label>
                         <div class="field" id="pax-field">
                             Passengers
-                            <button type="button" class="pax-btn" id="pax-btn" aria-expanded="false" aria-haspopup="dialog">1 Adult</button>
+                            <button type="button" class="pax-btn" id="pax-btn" aria-expanded="false"
+                                aria-haspopup="dialog">1 Adult</button>
                             <div class="pax-pop" id="pax-pop" hidden>
                                 <div class="pax-row">
                                     <span>Adults <small>12+</small></span>
                                     <span class="stepper" data-pax="adults">
-                                        <button type="button" data-dir="-1" aria-label="Fewer adults"><svg class="icon" aria-hidden="true"><use href="#icon-minus"/></svg></button>
-                                        <span class="digit-group" id="count-adults" role="status" aria-label="1" data-count="1"><span class="digit">1</span></span>
-                                        <button type="button" data-dir="1" aria-label="More adults"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg></button>
+                                        <button type="button" data-dir="-1" aria-label="Fewer adults"><svg class="icon"
+                                                aria-hidden="true">
+                                                <use href="#icon-minus" />
+                                            </svg></button>
+                                        <span class="digit-group" id="count-adults" role="status" aria-label="1"
+                                            data-count="1"><span class="digit">1</span></span>
+                                        <button type="button" data-dir="1" aria-label="More adults"><svg class="icon"
+                                                aria-hidden="true">
+                                                <use href="#icon-plus" />
+                                            </svg></button>
                                     </span>
                                 </div>
                                 <div class="pax-row">
                                     <span>Children <small>2-11</small></span>
                                     <span class="stepper" data-pax="children">
-                                        <button type="button" data-dir="-1" aria-label="Fewer children"><svg class="icon" aria-hidden="true"><use href="#icon-minus"/></svg></button>
-                                        <span class="digit-group" id="count-children" role="status" aria-label="0" data-count="0"><span class="digit">0</span></span>
-                                        <button type="button" data-dir="1" aria-label="More children"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg></button>
+                                        <button type="button" data-dir="-1" aria-label="Fewer children"><svg
+                                                class="icon" aria-hidden="true">
+                                                <use href="#icon-minus" />
+                                            </svg></button>
+                                        <span class="digit-group" id="count-children" role="status" aria-label="0"
+                                            data-count="0"><span class="digit">0</span></span>
+                                        <button type="button" data-dir="1" aria-label="More children"><svg class="icon"
+                                                aria-hidden="true">
+                                                <use href="#icon-plus" />
+                                            </svg></button>
                                     </span>
                                 </div>
                                 <div class="pax-row">
                                     <span>Infants <small>under 2, on lap</small></span>
                                     <span class="stepper" data-pax="infants">
-                                        <button type="button" data-dir="-1" aria-label="Fewer infants"><svg class="icon" aria-hidden="true"><use href="#icon-minus"/></svg></button>
-                                        <span class="digit-group" id="count-infants" role="status" aria-label="0" data-count="0"><span class="digit">0</span></span>
-                                        <button type="button" data-dir="1" aria-label="More infants"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg></button>
+                                        <button type="button" data-dir="-1" aria-label="Fewer infants"><svg class="icon"
+                                                aria-hidden="true">
+                                                <use href="#icon-minus" />
+                                            </svg></button>
+                                        <span class="digit-group" id="count-infants" role="status" aria-label="0"
+                                            data-count="0"><span class="digit">0</span></span>
+                                        <button type="button" data-dir="1" aria-label="More infants"><svg class="icon"
+                                                aria-hidden="true">
+                                                <use href="#icon-plus" />
+                                            </svg></button>
                                     </span>
                                 </div>
                                 <button type="button" class="btn pax-done" id="pax-done">Done</button>
                             </div>
                         </div>
+                    </div>
+                    <div class="row row-prices">
+                        <label class="field"><span class="field-name">Price per adult (<span
+                                    class="currency-name">USD</span>)</span>
+                            <span class="unit-input currency-field">
+                                <input type="number" id="adult-price" min="0" step="1" value="1450">
+                                <input type="text" id="currency" class="currency-code" value="USD" maxlength="3"
+                                    size="3" spellcheck="false" autocomplete="off" aria-label="Currency">
+                            </span>
+                        </label>
+                        <label class="field" id="child-price-field" hidden><span class="field-name">Price per child
+                                (<span class="currency-name">USD</span>)</span>
+                            <input type="number" id="child-price" min="0" step="1">
+                        </label>
+                        <label class="field" id="infant-price-field" hidden><span class="field-name">Price per infant
+                                (<span class="currency-name">USD</span>)</span>
+                            <input type="number" id="infant-price" min="0" step="1" value="0">
+                        </label>
+                    </div>
+                    <div class="row">
+                        <label class="field"><span class="field-name">Service fee (<span class="currency-name">USD</span>)</span>
+                            <input type="number" id="service-fee" min="0" step="1" value="60">
+                        </label>
+                        <label class="field">Quote valid for
+                            <select id="validity">
+                                <option>24 hours</option>
+                                <option selected>48 hours</option>
+                                <option>72 hours</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="row row-bags">
+                        <label class="field">Checked bag
+                            <span class="unit-input">
+                                <input type="number" id="checked-bag" value="30" min="0" max="99" inputmode="numeric">
+                                <span class="unit">kg</span>
+                            </span>
+                        </label>
+                        <label class="field">Cabin bag
+                            <span class="unit-input">
+                                <input type="number" id="cabin-bag" value="7" min="0" max="99" inputmode="numeric">
+                                <span class="unit">kg</span>
+                            </span>
+                        </label>
                     </div>
                 </section>
             </section>
