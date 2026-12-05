@@ -151,6 +151,50 @@
                     </div>
                     <button class="btn add-flight" id="add-flight" type="button" hidden>Add flight</button>
                 </section>
+                <section class="block">
+                    <h2>Fare and baggage</h2>
+                    <div class="row">
+                        <label class="field">Cabin
+                            <select id="cabin">
+                                <option>Economy</option>
+                                <option>Premium Economy</option>
+                                <option>Business</option>
+                                <option>First</option>
+                            </select>
+                        </label>
+                        <div class="field" id="pax-field">
+                            Passengers
+                            <button type="button" class="pax-btn" id="pax-btn" aria-expanded="false" aria-haspopup="dialog">1 Adult</button>
+                            <div class="pax-pop" id="pax-pop" hidden>
+                                <div class="pax-row">
+                                    <span>Adults <small>12+</small></span>
+                                    <span class="stepper" data-pax="adults">
+                                        <button type="button" data-dir="-1" aria-label="Fewer adults"><svg class="icon" aria-hidden="true"><use href="#icon-minus"/></svg></button>
+                                        <span class="digit-group" id="count-adults" role="status" aria-label="1" data-count="1"><span class="digit">1</span></span>
+                                        <button type="button" data-dir="1" aria-label="More adults"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg></button>
+                                    </span>
+                                </div>
+                                <div class="pax-row">
+                                    <span>Children <small>2-11</small></span>
+                                    <span class="stepper" data-pax="children">
+                                        <button type="button" data-dir="-1" aria-label="Fewer children"><svg class="icon" aria-hidden="true"><use href="#icon-minus"/></svg></button>
+                                        <span class="digit-group" id="count-children" role="status" aria-label="0" data-count="0"><span class="digit">0</span></span>
+                                        <button type="button" data-dir="1" aria-label="More children"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg></button>
+                                    </span>
+                                </div>
+                                <div class="pax-row">
+                                    <span>Infants <small>under 2, on lap</small></span>
+                                    <span class="stepper" data-pax="infants">
+                                        <button type="button" data-dir="-1" aria-label="Fewer infants"><svg class="icon" aria-hidden="true"><use href="#icon-minus"/></svg></button>
+                                        <span class="digit-group" id="count-infants" role="status" aria-label="0" data-count="0"><span class="digit">0</span></span>
+                                        <button type="button" data-dir="1" aria-label="More infants"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg></button>
+                                    </span>
+                                </div>
+                                <button type="button" class="btn pax-done" id="pax-done">Done</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
             </section>
         </main>
     </div>
