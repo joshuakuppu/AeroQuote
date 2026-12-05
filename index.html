@@ -102,6 +102,54 @@
                         </div>
                         <button type="button" class="btn add-segment">+ Add connecting flight</button>
                     </div>
+                    <div class="leg" data-kind="return">
+                        <div class="leg-head">
+                            <p class="leg-name">Return</p>
+                        </div>
+                        <div class="segments">
+                            <div class="segment">
+                                <div class="row">
+                                    <label class="field">From
+                                        <input type="text" class="from" value="Chennai (MAA)">
+                                    </label>
+                                    <label class="field">To
+                                        <input type="text" class="to" value="Dubai (DXB)">
+                                    </label>
+                                </div>
+                                <div class="row row-3">
+                                    <label class="field">Airline
+                                        <input type="text" class="airline" value="Emirates">
+                                    </label>
+                                    <label class="field">Flight no.
+                                        <input type="text" class="flight" placeholder="Optional" value="EK 541">
+                                    </label>
+                                    <label class="field">Date
+                                        <button type="button" class="date-btn" aria-haspopup="dialog" aria-expanded="false">Sun 20 Dec 2026</button>
+                                        <input type="hidden" class="date" value="2026-12-20">
+                                    </label>
+                                </div>
+                                <div class="row row-times">
+                                    <label class="field">Departs (local)
+                                        <span class="tp">
+                                            <input type="hidden" class="depart" value="17:10">
+                                            <button type="button" class="tp-btn" aria-haspopup="dialog" aria-expanded="false">17:10</button>
+                                        </span>
+                                    </label>
+                                    <label class="field">Arrives (local)
+                                        <span class="tp">
+                                            <input type="hidden" class="arrive" value="20:05">
+                                            <button type="button" class="tp-btn" aria-haspopup="dialog" aria-expanded="false">20:05</button>
+                                        </span>
+                                    </label>
+                                    <label class="field">Flight time
+                                        <input type="text" class="flight-time" placeholder="Auto" value="4h 25m">
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn add-segment">+ Add connecting flight</button>
+                    </div>
+                    <button class="btn add-flight" id="add-flight" type="button" hidden>Add flight</button>
                 </section>
             </section>
         </main>
