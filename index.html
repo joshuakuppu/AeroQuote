@@ -338,8 +338,26 @@ Fare valid for 48 hours and subject to availability at the time of booking.</pre
                 </div>
             </aside>
         </main>
-        <footer class="site-footer">&copy; 2026 AeroQuote.</footer>
+        <footer class="site-footer">&copy; 2026 AeroQuote</footer>
     </div>
+
+    <!-- Each journey starts with one flight. Connections use the same fields. -->
+    <template id="leg-template">
+        <div class="leg" data-kind="extra">
+            <div class="leg-head">
+                <p class="leg-name">Flight</p>
+                <button class="remove-leg" type="button">Remove</button>
+            </div>
+            <div class="segments"></div>
+            <button type="button" class="btn add-segment">+ Add connecting flight</button>
+        </div>
+    </template>
+
+    <template id="connection-tools">
+        <div class="segment-head">
+            <button type="button" class="remove-segment" aria-label="Remove this flight">&times;</button>
+        </div>
+    </template>
 </body>
 
 </html>
