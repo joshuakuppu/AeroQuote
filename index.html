@@ -358,6 +358,23 @@ Fare valid for 48 hours and subject to availability at the time of booking.</pre
             <button type="button" class="remove-segment" aria-label="Remove this flight">&times;</button>
         </div>
     </template>
+    <template id="calendar-template">
+        <div class="cal-pop" role="dialog" aria-label="Select a date">
+            <div class="cal-head">
+                <button type="button" class="cal-nav" aria-label="Previous month">&lsaquo;</button>
+                <strong></strong>
+                <button type="button" class="cal-nav" aria-label="Next month">&rsaquo;</button>
+            </div>
+            <div class="cal-dow">
+                <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+            </div>
+            <div class="cal-grid"></div>
+            <div class="cal-foot">
+                <button type="button" class="cal-today">Today</button>
+                <button type="button" class="cal-clear">Clear</button>
+            </div>
+        </div>
+    </template>
 </body>
 
 </html>
