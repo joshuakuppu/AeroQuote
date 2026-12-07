@@ -72,3 +72,32 @@ function durationWords(totalMinutes) {
     }
     return hours + " Hrs " + minutesText + " Mins";
 }
+
+function typedDuration(text) {
+    let lower = text.toLowerCase();
+    let hIndex = lower.indexOf("h");
+    let mIndex = lower.indexOf("m");
+    let total = 0;
+    let found = false;
+
+    if (hIndex !== -1) {
+        let hours = PareseInt(lower.slice(0, hIndex));
+        if (!isNaN(hours)) {
+            total = total + hours * 60;
+            found = true;
+        }
+    }
+
+    if (mIndex !== -1) {
+        let minutes = parseInt(lower.slice(hIndex + 1, mIndex));
+        if (!isNaN(minutes)) {
+            total = total + minutes;
+            found = true;
+        }
+    }
+
+    if (!found) {
+        return text;
+    }
+    return durationWords(total);
+}
