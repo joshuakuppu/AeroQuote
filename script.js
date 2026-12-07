@@ -156,3 +156,74 @@ function layover(last, next) {
     }
     return { text: text + " · " + time, isShort: isShort, message: message };
 }
+
+function markMissing(field, missing) {
+    if (missing) {
+        field.classList.add("missing");
+    } else {
+        field.classList.remove("missing");
+    }
+}
+
+function readFlight(card) {
+    let flight = {};
+    flight.from = card.querySelector(".from").value.trim();
+    flight.to = card.querySelector(".to").value.trim();
+    flight.flight = card.querySelector(".flight").value.trim();
+    flight.airline = card.querySelector(".airline").value.trim();
+    flight.date = card.querySelector(".date").value.trim();
+    flight.depart = card.querySelector(".depart").value.trim();
+    flight.arrive = card.querySelector(".arrive").value.trim();
+
+    let length = flightLength(flight);
+    let box = card.querySelector(".flight-time");
+    flight.duration = "";
+    flight.nextDay = false;
+    if (length) {
+        flight.duration = length.text;
+        if (length.extraDays > 0) {
+            flight.nextDay = true;
+        }
+    }
+
+    if (box.dataset.manual && box.value.trim()) {
+        flight.duration = box.value.trim();
+        flight.durationText = typedDuration(flight.duration);
+    } else {
+        let timeInBox = flight.duration;
+        if (flight.nextDay) {
+            let days = length.extraDays;
+            if (days === 1) {
+                timeInBox = timeInBox + " (+1 day)";
+            } else {
+                timeInBox = timeInBox + " (+" + days + " days)";
+            }
+        }
+        if (box.value.trim() !== timeInBox) {
+            box.value = timeInBox;
+        }
+        flight.durationText = "Not available";
+        if (length) {
+            flight.durationText = durationWords(length.minutes);
+        }
+    }
+
+    flight.arrivalDate = "";
+    if (flight.date) {
+        let extraDays = 0;
+        if (length) {
+            extraDays = length.extraDays;
+        }
+        flight.arrivalDate = addDays(flight.date, extraDays);
+    }
+
+    markMissing(card.querySelector(".from"), !flight.from);
+    markMissing(card.querySelector(".to"), !flight.to);
+    markMissing(card.querySelector(".date-btn"), !flight.date);
+    let departButton = card.querySelector(".depart").parentElement.querySelector(".tp-btn");
+    let arriveButton = card.querySelector(".arrive").parentElement.querySelector(".tp-btn");
+    markMissing(departButton, !flight.depart);
+    markMissing(arriveButton, !flight.arrive);
+
+    return flight;
+}
