@@ -227,3 +227,78 @@ function readFlight(card) {
 
     return flight;
 }
+
+function readJourneys(trip) {
+    let journeys = [];
+    let legs = flights.querySelectorAll(".leg");
+
+    for (let i = 0; i < legs.length; i++) {
+        let leg = legs[i];
+        let kind = leg.dataset.kind;
+        let hide = false;
+        if (kind === "return" && trip === "one-way") {
+            hide = true;
+        }
+        if (kind === "extra" && trip !== "multi-city") {
+            hide = true;
+        }
+        leg.hidden = hide;
+        if (hide) {
+            continue;
+        }
+
+        let title = "Return";
+        let heading = "Return Journey";
+        if (kind === "outbound") {
+            title = "Onward";
+            heading = "Onward Journey";
+        }
+        if (trip === "multi-city") {
+            title = "Flight " + (journeys.length + 1);
+            heading = title;
+        }
+        leg.querySelector(".leg-name").textContent = title;
+        let oldChips = leg.querySelectorAll(".layover-chip");
+        for (let j = 0; j < oldChips.length; j++) {
+            oldChips[j].remove();
+        }
+
+        let segments = [];
+        let stops = [];
+        let cards = leg.querySelectorAll(".segment");
+        for (let j = 0; j < cards.length; j++) {
+            let card = cards[j];
+            let flight = readFlight(card);
+            if (segments.length > 0) {
+                let lastFlight = segments[segments.length - 1];
+                let wait = layover(lastFlight, flight);
+                let chip = document.createElement("p");
+                chip.className = "layover-chip";
+                if (wait.isShort) {
+                    chip.classList.add("short");
+                }
+                chip.textContent = wait.text;
+                card.before(chip);
+                stops.push(wait.message);
+            }
+            segments.push(flight);
+        }
+
+        let addButton = leg.querySelector(".add-segment");
+        if (segments.length >= 3) {
+            addButton.hidden = true;
+        } else {
+            addButton.hidden = false;
+        }
+
+        journeys.push({ heading: heading, segments: segments, stops: stops });
+    }
+
+    let addFlight = document.getElementById("add-flight");
+    if (trip === "multi-city") {
+        addFlight.hidden = false;
+    } else {
+        addFlight.hidden = true;
+    }
+    return journeys;
+} 
