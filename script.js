@@ -81,7 +81,7 @@ function typedDuration(text) {
     let found = false;
 
     if (hIndex !== -1) {
-        let hours = PareseInt(lower.slice(0, hIndex));
+        let hours = parseInt(lower.slice(0, hIndex));
         if (!isNaN(hours)) {
             total = total + hours * 60;
             found = true;
@@ -100,4 +100,59 @@ function typedDuration(text) {
         return text;
     }
     return durationWords(total);
+}
+
+function addDays(date, days) {
+    let day = new Date(date + "T00:00:00");
+    day.setDate(day.getDate() + days);
+    return dateValue(day);
+}
+
+function dateText(date) {
+    if (!date) {
+        return "";
+    }
+    return displayDate(date);
+}
+
+function layover(last, next) {
+    let city = cityName(last.to);
+    if (!last.date || !last.arrive || !next.date || !next.depart) {
+        let message = "Layover";
+        if (city) {
+            message = message + ": " + city;
+        }
+        return { text: "Layover", isShort: false, message: message };
+    }
+
+    let landing = new Date(last.arrivalDate + "T" + last.arrive);
+    let takeoff = new Date(next.date + "T" + next.depart);
+    let gap = Math.round((takeoff - landing) / 60000);
+    let positiveGap = Math.abs(gap);
+
+    let hours = Math.floor(positiveGap / 60);
+    let time = positiveGap % 60 + "m";
+    if (hours > 0) {
+        time = hours + "h " + time;
+    }
+    if (gap < 0) {
+        time = "-" + time;
+    }
+
+    let text = "Layover";
+    let message ="Layover: ";
+    if (city) {
+        text = text + " in " + city;
+        message = message + city + ", ";
+    }
+    if (gap < 0) {
+        message = message + "-";
+    }
+    message = message + durationWords(positiveGap);
+
+    let isShort = false;
+    if (gap < 45) {
+        isShort = true;
+    }
+    return { text: text + " · " + time, isShort: isShort, message: message };
 }
