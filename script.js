@@ -1,7 +1,7 @@
 let flights = document.getElementById("flights");
 let quoteText = document.getElementById("quote-text");
 let flightFields = flights.querySelector(".segment").cloneNode(true);
-let counts = { adults: 1, children: 0, infants: 0};
+let counts = { adults: 1, children: 0, infants: 0 };
 
 function airportCode(label) {
     let match = label.match(/\(([A-Z]{3})\)/);
@@ -21,7 +21,7 @@ function cityName(label) {
 
 function timeZone(label) {
     let code = airportCode(label);
-    let airport = AIRPORTS.find(function(a) {
+    let airport = AIRPORTS.find(function (a) {
         return a[0] === code;
     });
     if (!airport) {
@@ -140,7 +140,7 @@ function layover(last, next) {
     }
 
     let text = "Layover";
-    let message ="Layover: ";
+    let message = "Layover: ";
     if (city) {
         text = text + " in " + city;
         message = message + city + ", ";
@@ -345,7 +345,7 @@ function journeyText(journey, whatsapp) {
     for (let i = 0; i < journey.segments.length; i++) {
         let part = journey.segments[i];
         if (i > 0) {
-            text = text + "\n" + journey.stops[i-1];
+            text = text + "\n" + journey.stops[i - 1];
         }
 
         let flightName = part.airline;
@@ -360,7 +360,7 @@ function journeyText(journey, whatsapp) {
         }
         text = text + "\nFrom: " + part.from + " | " + dateText(part.date) + ", " + part.depart;
         text = text + "\nTo: " + part.to + " | " + dateText(part.arrivalDate) + ", " + part.arrive;
-        text = text + "\nDuration: " + part.durationText; 
+        text = text + "\nDuration: " + part.durationText;
     }
     return text;
 }
@@ -382,4 +382,147 @@ function passengers() {
         labels.push(passengerLabel(counts.infants, "Infant", "Infants"));
     }
     return labels.join(", ");
+}
+
+function money(value) {
+    return Math.round(value).toLocaleString("en-US");
+}
+
+function price(id) {
+    let amount = document.getElementById(id).valueAsNumber;
+    if (isNaN(amount) || amount < 0) {
+        return 0;
+    }
+    return amount;
+}
+
+function fareText(currency, whatsapp) {
+    let adultPrice = price("adult-price");
+    let childPrice = price("child-price");
+    let infantPrice = price("infant-price");
+    let fee = price("service-fee");
+    let hideFee = document.getElementById("hide-fee").checked;
+
+    let adultTotal = adultPrice * counts.adults;
+    let childTotal = childPrice * counts.children;
+    let infantTotal = infantPrice * counts.infants;
+    let total = adultTotal + childTotal + infantTotal + fee;
+
+    let text = "";
+    if (document.getElementById("show-breakdown").checked) {
+        let shownAdultPrice = adultPrice;
+        let shownAdultTotal = adultTotal;
+        let feeSplitsEvenly = fee % counts.adults === 0;
+        if (hideFee) {
+            shownAdultTotal = shownAdultTotal + fee;
+            if (feeSplitsEvenly) {
+                shownAdultPrice = shownAdultPrice + fee / counts.adults;
+            }
+        }
+
+        let totalPeople = counts.adults + counts.children + counts.infants;
+        if (totalPeople === 1) {
+            text = text + "\nFare: " + currency + " " + money(shownAdultTotal);
+        } else if (hideFee && !feeSplitsEvenly) {
+            text = text + "\nAdult Fare (" + counts.adults + "): " + currency + " " + money(shownAdultTotal);
+        } else {
+            text = text + "\nAdult Fare (" + counts.adults + " x " + currency + " " + money(shownAdultPrice) + "): " + currency + " " + money(shownAdultTotal);
+        }
+
+        if (counts.children > 0) {
+            text = text + "\nChild Fare (" + counts.children + " x " + currency + " " + money(childPrice) + "): " + currency + " " + money(childTotal);
+        }
+
+        if (counts.infants > 0) {
+            if (infantTotal === 0) {
+                text = text + "\nInfant Fare (" + counts.infants + "): Free";
+            } else {
+                text = text + "\nInfant Fare (" + counts.infants + " x " + currency + " " + money(infantPrice) + "): " + currency + " " + money(infantTotal);
+            }
+        }
+
+        if (!hideFee) {
+            text = text + "\nService Fee: " + currency + " " + money(fee);
+        }
+    }
+    text = text + "\n" + emphasis("Total Fare: " + currency + " " + money(total), whatsapp);
+    return text;
+}
+
+function bagText() {
+    let checked = document.getElementById("checked-bag");
+    let cabin = document.getElementById("cabin-bag");
+    let bags = [];
+    if (checked.value !== "" && checked.valueAsNumber >= 0) {
+        bags.push(checked.value + " kg check-in");
+    }
+    if (cabin.value !== "" && cabin.valueAsNumber >= 0) {
+        bags.push(cabin.value + " kg cabin");
+    }
+    if (bags.length === 0) {
+        return "";
+    }
+    return "\nBaggage: " + bags.join(", ");
+}
+
+function quoteMessage(trip, journeys, currency, people) {
+    let format = document.querySelector("[name=fmt]:checked").value;
+    let whatsapp = false;
+    if (format === "whatsapp") {
+        whatsapp = true;
+    }
+
+    let title = quoteTitle(trip, journeys);
+    let message = "Subject: " + title;
+    if (whatsapp) {
+        message = emphasis(title, true);
+    }
+
+    for (let i = 0; i < journeys.length; i++) {
+        message = message + "\n\n" + journeyText(journeys[i], whatsapp);
+    }
+
+    message = message + "\n\nCabin: " + document.getElementById("cabin").value;
+    message = message + "\nPassengers: " + people;
+    if (document.getElementById("show-bags").checked) {
+        message = message + bagText();
+    }
+    message = message + fareText(currency, whatsapp);
+
+    let validFor = document.getElementById("validity").value;
+    message = message + "\n\nFare valid for " + validFor + " and subject to availability at the time of booking.";
+    return message;
+}
+
+function updateQuote() {
+    let trip = document.querySelector("[name=trip]:checked").value;
+    let journeys = readJourneys(trip);
+    let people = passengers();
+    let currency = document.getElementById("currency").value;
+    if (currency === "") {
+        currency = "USD";
+    }
+
+    document.getElementById("pax-btn").textContent = people;
+    document.getElementById("child-price-field").hidden = counts.children === 0;
+    document.getElementById("infant-price-field").hidden = counts.infants === 0;
+
+    let currencyLabels = document.querySelectorAll(".currency-name");
+    for (let i = 0; i < currencyLabels.length; i++) {
+        currencyLabels[i].textContent = currency;
+    }
+
+    let message = quoteMessage(trip, journeys, currency, people);
+    document.getElementById("quote-text").textContent = message;
+    document.getElementById("share").href = "https://wa.me/?text=" + encodeURIComponent(message);
+
+    let adultPrice = document.getElementById("adult-price");
+    let missingPrice = adultPrice.value === "" || adultPrice.valueAsNumber < 0;
+    markMissing(adultPrice, missingPrice);
+    let missingFlight = flights.querySelector(".leg:not([hidden]) .missing");
+    if (missingFlight || missingPrice) {
+        document.getElementById("form-hint").hidden = false;
+    } else {
+        document.getElementById("form-hint").hidden = true;
+    }
 }
