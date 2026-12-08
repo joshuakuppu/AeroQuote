@@ -301,4 +301,85 @@ function readJourneys(trip) {
         addFlight.hidden = true;
     }
     return journeys;
-} 
+}
+
+function quoteTitle(trip, journeys) {
+    let firstJourney = journeys[0];
+    let firstFlight = firstJourney.segments[0];
+    let lastFlight = firstJourney.segments[firstJourney.segments.length - 1];
+
+    if (trip === "multi-city") {
+        let firstCity = cityName(firstFlight.from);
+        if (firstCity === "") {
+            firstCity = "From";
+        }
+        let cities = [firstCity];
+        for (let i = 0; i < journeys.length; i++) {
+            let segments = journeys[i].segments;
+            let city = cityName(segments[segments.length - 1].to);
+            let lastCity = cities[cities.length - 1];
+            if (city !== "" && city !== lastCity) {
+                cities.push(city);
+            }
+        }
+        return "Flight Quotation: " + cities.join(" to ") + " (Multi-City)";
+    }
+
+    let title = "Flight Quotation: " + firstFlight.from + " to " + lastFlight.to;
+    if (trip === "round-trip") {
+        title = title + " (Round Trip)";
+    }
+    return title;
+}
+
+function emphasis(text, whatsapp) {
+    if (whatsapp) {
+        return "*" + text + "*";
+    }
+    return text;
+}
+
+function journeyText(journey, whatsapp) {
+    let text = emphasis(journey.heading, whatsapp);
+
+    for (let i = 0; i < journey.segments.length; i++) {
+        let part = journey.segments[i];
+        if (i > 0) {
+            text = text + "\n" + journey.stops[i-1];
+        }
+
+        let flightName = part.airline;
+        if (flightName && part.flight) {
+            flightName = flightName + " " + part.flight;
+        }
+        if (!flightName) {
+            flightName = part.flight;
+        }
+        if (flightName) {
+            text = text + "\nFlight: " + flightName;
+        }
+        text = text + "\nFrom: " + part.from + " | " + dateText(part.date) + ", " + part.depart;
+        text = text + "\nTo: " + part.to + " | " + dateText(part.arrivalDate) + ", " + part.arrive;
+        text = text + "\nDuration: " + part.durationText; 
+    }
+    return text;
+}
+
+function passengerLabel(count, one, many) {
+    if (count === 1) {
+        return "1 " + one;
+    }
+    return count + " " + many;
+}
+
+function passengers() {
+    let labels = [];
+    labels.push(passengerLabel(counts.adults, "Adult", "Adults"));
+    if (counts.children > 0) {
+        labels.push(passengerLabel(counts.children, "Child", "Children"));
+    }
+    if (counts.infants > 0) {
+        labels.push(passengerLabel(counts.infants, "Infant", "Infants"));
+    }
+    return labels.join(", ");
+}
