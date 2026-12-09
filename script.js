@@ -526,3 +526,242 @@ function updateQuote() {
         document.getElementById("form-hint").hidden = true;
     }
 }
+
+function addFlightFields(container, values, connection) {
+    let card = flightFields.cloneNode(true);
+    if (connection) {
+        let tools = document.getElementById("connection-tools");
+        card.prepend(tools.content.firstElementChild.cloneNode(true));
+    }
+
+    let inputs = card.querySelectorAll("input");
+    for (let i = 0; i < inputs.length; i++) {
+        let field = inputs[i];
+        let value = values[field.className];
+        if (!value) {
+            value = "";
+        }
+        field.defaultValue = value;
+        field.value = value;
+    }
+
+    container.appendChild(card);
+    setupFlightFields(card);
+}
+
+function addConnection(leg) {
+    let cards = leg.querySelectorAll(".segment");
+    if (cards.length >= 3) {
+        return;
+    }
+    let last = cards[cards.length - 1];
+    let values = {
+        from: last.querySelector(".to").value,
+        date: last.querySelector(".date").value,
+    };
+    addFlightFields(leg.querySelector(".segments"), values, true);
+}
+
+function addJourney() {
+    let template = document.getElementById("leg-template");
+    let leg = template.content.firstElementChild.cloneNode(true);
+    document.getElementById("add-flight").before(leg);
+    addFlightFields(leg.querySelector(".segments"), {}, false);
+    setupPixelButtons(leg);
+}
+
+function updateCounters() {
+    let groups = document.querySelectorAll(".stepper");
+    for (let i = 0; i < groups.length; i++) {
+        let group = groups[i];
+        let kind = group.dataset.pax;
+        let count = counts[kind];
+
+        let minimum = 0;
+        let maximum = 8;
+        if (kind === "adults") {
+            minimum = 1;
+            maximum = 9;
+        }
+        if (kind === "infants") {
+            maximum = counts.adults;
+        }
+
+        let minusButton = group.querySelector("[data-dir='-1']");
+        let plusButton = group.querySelector("[data-dir='1']");
+        if (count <= minimum) {
+            minusButton.disabled = true;
+        } else {
+            minusButton.disabled = false;
+        }
+        if (count >= maximum) {
+            plusButton.disabled = true;
+        } else {
+            plusButton.disabled = false;
+        }
+
+        let counter = document.getElementById("count-" + kind);
+        if (Number(counter.dataset.count) === count) {
+            continue;
+        }
+        let template = document.getElementById("counter-digits");
+        let slot = template.content.firstElementChild.cloneNode(true);
+        slot.querySelector(".digit-old").textContent = counter.dataset.count;
+        slot.querySelector(".digit").textContent = count;
+        counter.replaceChildren(slot);
+        counter.dataset.count = count;
+        counter.setAttribute("aria-label", count);
+        counter.classList.add("is-animating");
+    }
+}
+
+function copyWorked(button) {
+    button.classList.add("done");
+    button.title = "Copied!";
+    button.setAttribute("aria-label", "Copied");
+}
+
+function copyFailed(button) {
+    button.title = "Copy failed";
+    button.setAttribute("aria-label", "Copy failed");
+    let caption = button.querySelector(".copy-idle");
+    if (caption) {
+        caption.textContent = "Copy failed";
+    }
+}
+
+function resetCopy(button, title, label) {
+    button.classList.remove("done");
+    button.title = title;
+    button.setAttribute("aria-label", label);
+    let caption = button.querySelector(".copy-idle");
+    if (caption) {
+        caption.textContent = "Copy message";
+    }
+}
+
+function copyQuote(button) {
+    if (button.classList.contains("done")) {
+        return;
+    }
+    let title = button.title;
+    let label = button.getAttribute("aria-label");
+    let text = quoteText.textContent;
+
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () {
+            copyWorked(button);
+        }, function () {
+            copyFailed(button);
+        });
+    } else {
+        let box = document.createElement("textarea");
+        box.value = text;
+        box.style.position = "fixed";
+        box.style.left = "-9999px";
+        document.body.appendChild(box);
+        box.select();
+        let worked = document.execCommand("copy");
+        box.remove();
+        if (worked) {
+            copyWorked(button);
+        } else {
+            copyFailed(button);
+        }
+    }
+
+    setTimeout(function () {
+        resetCopy(button, title, label);
+    }, 1500);
+}
+
+flights.addEventListener("click", function (event) {
+    let button = event.target.closest("button");
+    if (!button) {
+        return;
+    }
+
+    let changed = true;
+    if (button.id === "add-flight") {
+        addJourney();
+    } else if (button.matches(".add-segment")) {
+        addConnection(button.closest(".leg"));
+    } else if (button.matches(".remove-segment")) {
+        button.closest(".segment").remove();
+    } else if (button.matches(".remove-leg")) {
+        button.closest(".leg").remove();
+    } else {
+        changed = false;
+    }
+
+    if (changed) {
+        updateQuote();
+    }
+});
+
+document.getElementById("pax-pop").addEventListener("click", function (event) {
+    let button = event.target.closest("button[data-dir]");
+    if (!button || button.disabled) {
+        return;
+    }
+    let kind = button.closest(".stepper").dataset.pax;
+    counts[kind] = counts[kind] + Number(button.dataset.dir);
+    if (counts.infants > counts.adults) {
+        counts.infants = counts.adults;
+    }
+    updateCounters();
+    updateQuote();
+});
+
+let desk = document.querySelector(".desk");
+
+desk.addEventListener("input", function (event) {
+    let input = event.target;
+
+    if (input.id === "currency") {
+        let letters = "";
+        let typed = input.value.toUpperCase();
+        for (let i = 0; i < typed.length; i++) {
+            let letter = typed[i];
+            if (letter >= "A" && letter <= "Z" && letters.length < 3) {
+                letters = letters + letter;
+            }
+        }
+        input.value = letters;
+    }
+
+    if (input.matches(".flight-time")) {
+        if (input.value.trim() !== "") {
+            input.dataset.manual = "yes";
+        } else {
+            input.dataset.manual = "";
+        }
+    }
+
+    updateQuote();
+});
+
+desk.addEventListener("change", updateQuote);
+
+document.getElementById("currency").addEventListener("blur", function () {
+    let input = document.getElementById("currency");
+    if (input.value === "") {
+        input.value = "USD";
+    }
+    updateQuote();
+});
+
+let copyButtons = document.querySelectorAll("#copy-icon, #copy-message");
+for (let i = 0; i < copyButtons.length; i++) {
+    let button = copyButtons[i];
+    button.addEventListener("click", function () {
+        copyQuote(button);
+    });
+}
+
+let startCards = flights.querySelectorAll(".segment");
+for (let i = 0; i < startCards.length; i++) {
+    setupFlightFields(startCards[i]);
+}
+updateCounters();
+updateQuote();
