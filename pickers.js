@@ -259,4 +259,186 @@ function setupSearch(input, airportSearch) {
         }
     });
 }
-    
+
+function earliestDay(input) {
+    let today = dateValue(new Date());
+    if (input.closest(".leg").dataset.kind === "return") {
+        let dates = document.querySelectorAll('[data-kind="outbound"] .date');
+        let last = dates[dates.length - 1].value;
+        if (last > today) {
+            return last;
+        }
+    }
+    return today;
+}
+
+function writeDay(input, value) {
+    let button = input.parentElement.querySelector(".date-btn");
+    input.value = value;
+    if (value) {
+        button.textContent = displayDate(value);
+        button.classList.remove("placeholder");
+    } else {
+        button.textContent = "Select a date";
+        button.classList.add("placeholder");
+    }
+}
+
+function setupCalendar(input) {
+    let field = input.parentElement;
+    let button = field.querySelector(".date-btn");
+    writeDay(input, input.value);
+    let box = document.getElementById("calendar-template").content.firstElementChild.cloneNode(true);
+    let grid = box.querySelector(".cal-grid");
+    let month;
+    let focusDay;
+
+    function place() {
+        let rect = button.getBoundingClientRect();
+        if (window.innerWidth <= 560) {
+            box.style.left = "12px";
+            box.style.right = "12px";
+            box.style.width = "auto";
+        } else {
+            let left = rect.left;
+            if (left + 292 > window.innerWidth - 8) {
+                left = rect.right - 292;
+            }
+            box.style.left = Math.max(8, Math.min(window.innerWidth - 300, left)) + "px";
+            box.style.right = "auto";
+            box.style.width = "292px";
+        }
+        let height = box.offsetHeight;
+        let top = rect.bottom + 6;
+        if (top + height > window.innerHeight - 8) {
+            top = rect.top - 6 - height;
+            if (top < 8) {
+                top = Math.max(8, window.innerHeight - 8 - height);
+            }
+        }
+        box.style.top = top + "px";
+    }
+
+    function drawMonth() {
+        let year = month.getFullYear();
+        let number = month.getMonth();
+        box.querySelector("strong").textContent = months[number] + " " + year;
+        grid.replaceChildren();
+        let blanks = (new Date(year, number, 1).getDay() + 6) % 7;
+        for (let i = 0; i < blanks; i++) {
+            grid.appendChild(element("span", "cal-blank"));
+        }
+        let last = new Date(year, number + 1, 0).getDate();
+        let earliest = earliestDay(input);
+        let today = dateValue(new Date());
+        for (let day = 1; day <= last; day++) {
+            let value = dateValue(new Date(year, number, day));
+            let item = makeButton("cal-day", day);
+            item.dataset.iso = value;
+            if (value < earliest) {
+                item.disabled = true;
+            }
+            if (value === input.value) {
+                item.classList.add("selected");
+            }
+            if (value === today) {
+                item.classList.add("today");
+            }
+            if (value === focusDay) {
+                item.classList.add("focus");
+            }
+            grid.appendChild(item);
+        }
+        place();
+    }
+
+    function choose(value) {
+        if (value && value < earliestDay(input)) {
+            return;
+        }
+        writeDay(input, value);
+        let outbound = document.querySelectorAll('[data-kind="outbound"] .date');
+        if (outbound[outbound.length -1] === input && value) {
+            let back = document.querySelector('[data-kind="return"] .date');
+            if (back && back.value && back.value < value) {
+                writeDay(back, value);
+            }
+        }
+        closeMenu();
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    button.addEventListener("click", function () {
+        if (currentMenu && currentMenu.box === box) {
+            closeMenu();
+            return;
+        }
+        focusDay = input.value || earliestDay(input);
+        month = localDate(focusDay);
+        month.setDate(1);
+        document.body.appendChild(box);
+        openMenu(field, button, box, place);
+        drawMonth();
+    });
+
+    box.addEventListener("mousedown", function (event) {
+        event.preventDefault();
+    });
+
+    function turnPage(step) {
+        month.setMonth(month.getMonth() + step);
+        drawMonth();
+    }
+
+    let arrows = box.querySelectorAll(".cal-nav");
+    arrows[0].addEventListener("click", function () {
+        turnPage(-1);
+    });
+    arrows[1].addEventListener("click", function () {
+        turnPage(1);
+    });
+    box.querySelector(".cal-clear").addEventListener("click", function () {
+        choose("");
+    });
+
+    box.querySelector(".cal-today").addEventListener("click", function () {
+        choose(dateValue(new Date()));
+        closeMenu();
+    });
+
+    grid.addEventListener("click", function (event) {
+        let day = event.target.closest(".cal-day");
+        if (day && !day.disabled) {
+            choose(day.dataset.iso);
+        }
+    });
+
+    button.addEventListener("keydown", function (event) {
+        if (!currentMenu || currentMenu.box !== box) {
+            return;
+        }
+        if (event.key === "Enter") {
+            event.preventDefault();
+            choose(focusDay);
+            return;
+        }
+        let step = 0;
+        if (event.key === "ArrowLeft") {
+            step = -1;
+        } else if (event.key === "ArrowRight") {
+            step = 1;
+        } else if (event.key === "ArrowUp") {
+            step = -7;
+        } else if (event.key === "ArrowDown") {
+            step = 7;
+        } else {
+            return;
+        }
+        event.preventDefault();
+        let date = localDate(focusDay);
+        date.setDate(date.getDate() + step);
+        focusDay = dateValue(date);
+        month = new Date(date.getFullYear(), date.getMonth(), 1);
+        drawMonth();
+    });
+}
