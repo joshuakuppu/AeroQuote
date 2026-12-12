@@ -358,7 +358,7 @@ function setupCalendar(input) {
         }
         writeDay(input, value);
         let outbound = document.querySelectorAll('[data-kind="outbound"] .date');
-        if (outbound[outbound.length -1] === input && value) {
+        if (outbound[outbound.length - 1] === input && value) {
             let back = document.querySelector('[data-kind="return"] .date');
             if (back && back.value && back.value < value) {
                 writeDay(back, value);
@@ -442,3 +442,186 @@ function setupCalendar(input) {
         drawMonth();
     });
 }
+
+function setupDropdown(select) {
+    let wrap = element("div", "sel");
+    let button = makeButton("sel-btn", "");
+    let list = element("ul", "sel-list");
+    button.setAttribute("aria-haspopup", "listbox");
+    button.setAttribute("aria-expanded", "false");
+    list.setAttribute("role", "listbox");
+    list.hidden = true;
+    select.hidden = true;
+    select.before(wrap);
+    wrap.appendChild(select);
+    wrap.appendChild(button);
+    wrap.appendChild(list);
+
+    function showChoice() {
+        button.textContent = select.options[select.selectedIndex].textContent;
+        for (let i = 0; i < list.children.length; i++) {
+            let chosen = i === select.selectedIndex;
+            if (chosen) {
+                list.children[i].classList.add("selected");
+                list.children[i].setAttribute("aria-selected", "true");
+            } else {
+                list.children[i].classList.remove("selected");
+                list.children[i].setAttribute("aria-selected", "false");
+            }
+        }
+    }
+
+    function choose(index) {
+        select.selectedIndex = index;
+        showChoice();
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    for (let i = 0; i < select.options.length; i++) {
+        let option = select.options[i];
+        let item = element("li", "sel-item", option.textContent);
+        item.setAttribute("role", "option");
+        item.addEventListener("click", function () {
+            choose(option.index);
+            closeMenu();
+            button.focus();
+        });
+        list.appendChild(item);
+    }
+
+    button.addEventListener("click", function () {
+        toggleMenu(wrap, button, list);
+    });
+    button.addEventListener("keydown", function (event) {
+        if (event.key !== "ArrowUp" && event.key !== "ArrowDown") {
+            return;
+        }
+        event.preventDefault();
+        let step = 1;
+        if (event.key === "ArrowUp") {
+            step = -1;
+        }
+        let index = select.selectedIndex + step;
+        if (index >= 0 && index < select.length) {
+            choose(index);
+        }
+    });
+
+    showChoice();
+}
+
+function fillTimeList(list, limit, step) {
+    for (let value = 0; value < limit; value = value + step) {
+        let item = makeButton("tp-item", twoDigits(value));
+        item.dataset.value = value;
+        list.appendChild(item);
+    }
+}
+
+function setupClock(input) {
+    let wrap = input.parentElement;
+    let button = wrap.querySelector("button");
+    let box = document.getElementById("time-template").content.firstElementChild.cloneNode(true);
+    let columns = box.querySelector(".tp-cols");
+    fillTimeList(box.querySelector('[data-col="hour"] .tp-col-list'), 24, 1);
+    fillTimeList(box.querySelector('[data-col="minute"] .tp-col-list'), 60, 5);
+    wrap.appendChild(box);
+
+    function read() {
+        let time = input.value || "10:00";
+        let parts = time.split(":");
+        return Number(parts[0]) * 60 + Number(parts[1])
+    }
+
+    function display(center) {
+        if (input.value) {
+            button.textContent = input.value;
+            button.classList.remove("placeholder");
+        } else {
+            button.textContent = "--:--";
+            button.classList.add("placeholder");
+        }
+        let total = read();
+        for (let i = 0; i < columns.children.length; i++) {
+            let column = columns.children[i];
+            let value = Math.floor(total / 60);
+            if (column.dataset.col === "minute") {
+                value = Math.min(55, Math.round((total % 60) / 5) * 5);
+            }
+            let list = column.querySelector(".tp-col-list");
+            for (let j = 0; j < list.children.length; j++) {
+                let item = list.children[j];
+                let selected = Number(item.dataset.value) === value;
+                if (selected) {
+                    item.classList.add("selected");
+                } else {
+                    item.classList.remove("selected");
+                }
+                if (selected && center) {
+                    list.scrollTop = item.offsetTop - (list.clientHeight - item.offsetHeight) / 2;
+                }
+            }
+        }
+    }
+
+    function set(value, center) {
+        let total = (value + 1440) % 1440;
+        input.value = twoDigits(Math.floor(total / 60)) + ":" + twoDigits(total % 60);
+        display(center);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    button.addEventListener("click", function () {
+        if (toggleMenu(wrap, button, box)) {
+            display(true);
+        }
+    });
+
+    box.addEventListener("click", function (event) {
+        let item = event.target.closest(".tp-item");
+        if (!item) {
+            return;
+        }
+        let number = Number(item.dataset.value);
+        let current = read();
+        if (item.closest(".tp-col").dataset.col === "hour") {
+            set(number * 60 + (current % 60), false);
+        } else {
+            set(current - (current % 60) + number, false);
+        }
+    });
+
+    button.addEventListener("keydown", function (event) {
+        if (event.key !== "ArrowUp" && event.key !== "ArrowDown") {
+            return;
+        }
+        event.preventDefault();
+        let step = -5;
+        if (event.key === "ArrowUp") {
+            step = 5;
+        }
+        set(read() + step, !box.hidden);
+    });
+
+    display(false);
+}
+
+function setupFlightFields(card) {
+    setupSearch(card.querySelector(".from"), true);
+    setupSearch(card.querySelector(".to"), true);
+    setupSearch(card.querySelector(".airline"), false);
+    setupCalendar(card.querySelector(".date"));
+    setupClock(card.querySelector(".depart"));
+    setupClock(card.querySelector(".arrive"));
+}
+
+let selects = document.querySelectorAll("select");
+for (let i = 0; i < selects.length; i++) {
+    setupDropdown(selects[i]);
+}
+
+let passengerButton = document.getElementById("pax-btn");
+passengerButton.addEventListener("click", function () {
+    toggleMenu(document.getElementById("pax-field"), passengerButton, document.getElementById("pax-pop"));
+});
+document.getElementById("pax-done").addEventListener("click", closeMenu);
