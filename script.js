@@ -757,7 +757,7 @@ desk.addEventListener("input", function (event) {
 desk.addEventListener("change", function () {
     hasEdited = true;
     updateQuote();
-}
+});
 
 document.getElementById("currency").addEventListener("blur", function () {
     let input = document.getElementById("currency");
