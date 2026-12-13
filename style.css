@@ -781,3 +781,443 @@ h1 {
     font-size: 12px;
     color: var(--muted);
 }
+
+.cal-pop {
+    position: fixed;
+    z-index: 70;
+    padding: 12px;
+    transform-origin: top center;
+}
+
+.cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.cal-head strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.cal-nav {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--blue-border);
+    border-radius: 3px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.cal-nav:focus-visible,
+.cal-today:focus-visible,
+.cal-clear:focus-visible {
+    outline: 0;
+    border-color: var(--focus-border);
+}
+
+.cal-dow,
+.cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    text-align: center;
+}
+
+.cal-dow {
+    margin-bottom: 4px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.cal-blank {
+    height: 36px;
+}
+
+.cal-day {
+    height: 36px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: none;
+    color: var(--ink);
+    font: 500 13px var(--font);
+    cursor: pointer;
+}
+
+.cal-day:hover:not(:disabled):not(.selected) {
+    background: var(--hover-bg);
+}
+
+.cal-day.today {
+    border-color: #3d6a94;
+}
+
+.cal-day.focus {
+    border-color: var(--focus-border);
+}
+
+.cal-day.selected {
+    background: var(--btn-bg);
+    color: #fff;
+    font-weight: 600;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 2px 8px rgba(63, 143, 230, 0.3);
+}
+
+.cal-day:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.cal-foot {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+}
+
+.cal-today,
+.cal-clear {
+    padding: 4px 2px;
+    border: none;
+    background: none;
+    color: var(--accent);
+    font: 600 13px var(--font);
+    cursor: pointer;
+}
+
+.cal-clear {
+    color: var(--muted);
+}
+
+.pax-pop {
+    position: absolute;
+    z-index: 55;
+    top: calc(100% + 6px);
+    right: 0;
+    width: max(100%, 280px);
+    padding: 8px 14px 12px;
+    transform-origin: top right;
+}
+
+.pax-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 44px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.pax-row:last-of-type {
+    border-bottom: none;
+}
+
+.pax-row small {
+    margin-left: 6px;
+    color: var(--muted);
+}
+
+.stepper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 108px;
+}
+
+.stepper button {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--blue-border);
+    border-radius: 3px;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 150ms var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .stepper button:hover:not(:disabled) {
+        background: var(--hover-bg);
+    }
+}
+
+.stepper button:active:not(:disabled) {
+    transform: scale(var(--press-scale));
+
+}
+
+.stepper button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.stepper button:focus-visible {
+    outline: 0;
+    border-color: var(--focus-border);
+}
+
+.digit-group {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    min-width: 1.2em;
+    color: var(--ink);
+    font-size: 17px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.digit-slot {
+    position: relative;
+    display: inline-block;
+}
+
+.digit-old {
+    position: absolute;
+    inset: 0;
+    text-align: center;
+    pointer-events: none;
+}
+
+.digit {
+    display: inline-block;
+}
+
+.digit-group.is-animating .digit {
+    animation: digit-in 600ms both;
+    animation-delay: 130ms;
+}
+
+.digit-group.is-animating .digit-old {
+    animation: digit-out 155ms ease-in both;
+    animation-delay: 80ms;
+}
+
+@keyframes digit-in {
+    from {
+        transform: translateY(0.52em) scale(0.7);
+        opacity: 0;
+        filter: blur(max(0.067em, 0.17em - 2.1px));
+        animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+    }
+    40% {
+        transform: translateY(-0.034em) scale(1.03);
+        opacity: 1;
+        filter: blur(0);
+        animation-timing-function: ease-in-out;
+    }
+    to {
+        transform: none;
+        opacity: 1;
+        filter: blur(0);
+    }
+}
+
+@keyframes digit-out {
+    to {
+        transform: translateY(-0.52em) scale(0.7);
+        opacity: 0;
+        filter: blur(max(0.067em, 0.171em - 2.1px));
+    }
+}
+
+.sel,
+.tp {
+    position: relative;
+}
+
+.sel-btn,
+.tp-btn {
+    padding-right: 36px;
+}
+
+.sel-btn::after {
+    content: "";
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border-right: 1.6px solid var(--muted);
+    border-bottom: 1.6px solid var(--muted);
+    transform: translateY(-70%) rotate(45deg);
+    transition: transform 0.2s ease;
+}
+
+.sel.open .sel-btn::after {
+    transform: translateY(-30%) rotate(-135deg);
+}
+
+.sel-list {
+    position: absolute;
+    z-index: 60;
+    left: 0;
+    right: 0;
+    top: calc(100% + 6px);
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    transform-origin: top left;
+}
+
+.sel-item {
+    padding: 9px 10px;
+    border-radius: 3px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.sel-item:hover {
+    background: #f1f4f8;
+}
+
+.sel-item.selected {
+    color: #1f6fc4;
+    font-weight: 600;
+}
+
+.sel-item.selected::after {
+    content: "\2713";
+    float: right;
+}
+
+input::placeholder {
+    color: var(--muted);
+    font-weight: 400;
+}
+
+.check-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.check-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.check-row input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+}
+
+.check-box {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 2px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1.5px var(--blue-border);
+    transition: background 150ms var(--ease), box-shadow 150ms var(--ease);
+}
+
+.check-row input:checked + .check-box {
+    background: #4a96c8;
+    box-shadow: inset 0 0 0 1.5px #4a96c8;
+}
+
+.check-box svg {
+    display: block;
+    width: 11px;
+    height: 11px;
+}
+
+.check-box path {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 15;
+    stroke-dashoffset: 15;
+    transition: stroke-dashoffset 150ms var(--ease);
+}
+
+.check-row input:checked + .check-box path {
+    stroke-dashoffset: 0;
+    transition-duration: 350ms;
+}
+
+@media (max-width: 900px) {
+    .desk {
+        grid-template-columns: 1fr;
+        padding: 22px 22px 28px;
+    }
+
+    .preview {
+        position: static;
+        margin-top: 8px;
+        padding-top: 24px;
+        padding-left: 0;
+        border-top: 1px solid var(--line);
+        border-left: none;
+    }
+
+    .row-3 {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    .row-times {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .btn:hover,
+    .btn:active,
+    .pills label:hover,
+    .pills label:active,
+    .cal-nav:hover,
+    .cal-nav:active {
+        transform: none;
+    }
+
+    .done .tick path {
+        stroke-dashoffset: 0;
+    }
+
+    .digit-old {
+        display: none;
+    }
+}
