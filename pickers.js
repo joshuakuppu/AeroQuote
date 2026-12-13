@@ -611,8 +611,6 @@ function setupFlightFields(card) {
     setupSearch(card.querySelector(".to"), true);
     setupSearch(card.querySelector(".airline"), false);
     setupCalendar(card.querySelector(".date"));
-    setupClock(card.querySelector(".depart"));
-    setupClock(card.querySelector(".arrive"));
 }
 
 let selects = document.querySelectorAll("select");

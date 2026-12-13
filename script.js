@@ -32,16 +32,27 @@ function timeZone(label) {
 
 function clockMinutes(time) {
     let parts = time.split(":");
+    if (parts.length !== 2 || parts[0] === "" || parts[1] === "") {
+        return null;
+    }
     let hours = Number(parts[0]);
     let minutes = Number(parts[1]);
-    return hours * 60 + minutes;
+    if (isNaN(hours) || isNaN(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+        return null;
+    }
+    return hours * 60 +minutes;
 }
 
 function flightLength(flight) {
     if (!flight.depart || !flight.arrive) {
         return null;
     }
-    let minutes = clockMinutes(flight.arrive) - clockMinutes(flight.depart);
+    let start = clockMinutes(flight.depart);
+    let end = clockMinutes(flight.arrive);
+    if (start === null || end === null) {
+        return null;
+    }
+    let minutes = end - start;
     let fromZone = timeZone(flight.from);
     let toZone = timeZone(flight.to);
     if (fromZone !== null && toZone !== null) {
@@ -117,7 +128,7 @@ function dateText(date) {
 
 function layover(last, next) {
     let city = cityName(last.to);
-    if (!last.date || !last.arrive || !next.date || !next.depart) {
+    if (!last.date || clockMinutes(last.arrive) === null || !next.date || clockMinutes(next.depart) === null) {
         let message = "Layover";
         if (city) {
             message = message + ": " + city;
@@ -157,8 +168,9 @@ function layover(last, next) {
     return { text: text + " · " + time, isShort: isShort, message: message };
 }
 
+let hasEdited = false;
 function markMissing(field, missing) {
-    if (missing) {
+    if (missing && hasEdited) {
         field.classList.add("missing");
     } else {
         field.classList.remove("missing");
@@ -220,10 +232,10 @@ function readFlight(card) {
     markMissing(card.querySelector(".from"), !flight.from);
     markMissing(card.querySelector(".to"), !flight.to);
     markMissing(card.querySelector(".date-btn"), !flight.date);
-    let departButton = card.querySelector(".depart").parentElement.querySelector(".tp-btn");
-    let arriveButton = card.querySelector(".arrive").parentElement.querySelector(".tp-btn");
-    markMissing(departButton, !flight.depart);
-    markMissing(arriveButton, !flight.arrive);
+    let departInput = card.querySelector(".depart");
+    let arriveInput = card.querySelector(".arrive");
+    markMissing(departInput, clockMinutes(flight.depart) === null);
+    markMissing(arriveInput, clockMinutes(flight.arrive) === null);
 
     return flight;
 }
@@ -738,10 +750,14 @@ desk.addEventListener("input", function (event) {
         }
     }
 
+    hasEdited = true;
     updateQuote();
 });
 
-desk.addEventListener("change", updateQuote);
+desk.addEventListener("change", function () {
+    hasEdited = true;
+    updateQuote();
+}
 
 document.getElementById("currency").addEventListener("blur", function () {
     let input = document.getElementById("currency");
