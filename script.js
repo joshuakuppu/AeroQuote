@@ -40,7 +40,7 @@ function clockMinutes(time) {
     if (isNaN(hours) || isNaN(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
         return null;
     }
-    return hours * 60 +minutes;
+    return hours * 60 + minutes;
 }
 
 function flightLength(flight) {
@@ -742,6 +742,21 @@ desk.addEventListener("input", function (event) {
         input.value = letters;
     }
 
+    if (input.matches(".depart, .arrive")) {
+        let digits = "";
+        for (let i = 0; i < input.value.length; i++) {
+            let ch = input.value[i];
+            if (ch >= "0" && ch <= "9" && digits.length < 4) {
+                digits = digits + ch;
+            }
+        }
+        if (digits.length > 2) {
+            input.value = digits.slice(0, 2) + ":" + digits.slice(2);
+        } else {
+            input.value = digits;
+        }
+    }
+
     if (input.matches(".flight-time")) {
         if (input.value.trim() !== "") {
             input.dataset.manual = "yes";
@@ -751,7 +766,7 @@ desk.addEventListener("input", function (event) {
     }
 
     hasEdited = true;
-    updateQuote();
+updateQuote();
 });
 
 desk.addEventListener("change", function () {
